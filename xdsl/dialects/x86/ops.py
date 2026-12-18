@@ -4504,9 +4504,17 @@ class ParallelMovOp(X86HasRegisterConstraints):
             raise VerifyException("Outputs must be unallocated or distinct.")
 
 
+def x86_assembly_prelude() -> str:
+    """
+    x86 assembly printed by xDSL must start with this line. xDSL prints
+    Intel syntax, but assemblers and llvm-mca default to AT&T syntax.
+    """
+    return ".intel_syntax noprefix"
+
+
 def print_assembly(module: ModuleOp, output: IO[str]) -> None:
     printer = AssemblyPrinter(stream=output)
-    print(".intel_syntax noprefix", file=output)
+    print(x86_assembly_prelude(), file=output)
     printer.print_module(module)
 
 

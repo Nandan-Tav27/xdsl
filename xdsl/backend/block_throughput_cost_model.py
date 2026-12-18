@@ -13,6 +13,7 @@ from shutil import which
 from tempfile import NamedTemporaryFile
 
 from xdsl.backend.assembly_printer import AssemblyPrintable, AssemblyPrinter
+from xdsl.dialects.x86.ops import X86AsmOperation, x86_assembly_prelude
 from xdsl.ir import Block
 
 
@@ -110,6 +111,8 @@ class ExternalBlockThroughputCostModel(BlockThroughputCostModel):
         with NamedTemporaryFile(mode="w+", delete=False, suffix=".s") as tmp_file:
             self.src_path = tmp_file.name
             printer = AssemblyPrinter(tmp_file.file)
+            if any(isinstance(op, X86AsmOperation) for op in block.walk()):
+                print(x86_assembly_prelude(), file=tmp_file.file)
             for op in block.walk():
                 assert isinstance(op, AssemblyPrintable), (
                     f"Block operation {op} should be an assembly instruction"
